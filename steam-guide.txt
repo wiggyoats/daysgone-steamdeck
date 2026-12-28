@@ -1,0 +1,87 @@
+TITLE: Steam Deck: 60 fps on screen, DLSS or FSR upscaling, one script
+
+DESCRIPTION (short summary field):
+A real upscaler and working AMD frame generation for Days Gone on the Steam Deck: 30 real frames shown as 60 at 1280x800, mostly High settings. One script installs it, checks it and removes it.
+
+================ SECTION 1: What you get ================
+
+Days Gone has no FSR or DLSS of its own. On the Deck's default High settings it runs at about 32 fps.
+
+This guide sets up:
+[list]
+[*][b]A real upscaler[/b]: HelixSR (NVIDIA's DLSS network, running on the Deck) or AMD's FSR 3.1
+[*][b]AMD frame generation, fixed for the Deck[/b]: 30 real frames a second shown as 60
+[*][b]High settings[/b], with shadows and fog on Medium, at the full 1280x800
+[/list]
+
+Measured on a Steam Deck LCD in Gaming Mode, standing in Copeland's camp:
+[table]
+[tr][th]Setup[/th][th]On screen[/th][th]Real frames[/th][/tr]
+[tr][td]The game as it comes, High[/td][td]32 fps[/td][td]32[/td][/tr]
+[tr][td]The mod's frame generation, not fixed[/td][td]42 fps[/td][td]21[/td][/tr]
+[tr][td][b]This guide[/b][/td][td][b]60 fps[/b][/td][td][b]30[/b][/td][/tr]
+[/table]
+Walking around the camp it showed 57 to 59.
+
+[b]Good to know before you start[/b]
+[list]
+[*]It's 30 real frames a second. It looks like 60, but the controls feel closer to 30.
+[*]The camp is an easy spot. The forest trail outside is heavier, so expect dips below 60 there. I haven't tested riding or hordes yet.
+[*]One of my sessions had a few short freezes, up to 0.4 seconds. I don't know why yet.
+[*]Tested on patch 1.13 (build 19221447) only.
+[/list]
+
+================ SECTION 2: Install ================
+
+[olist]
+[*]Start the game once without mods, then quit.
+[*]Switch to [b]Desktop Mode[/b] (Steam button > Power > Switch to Desktop).
+[*]Open [b]Konsole[/b] and run these three lines:
+[code]git clone https://github.com/wiggyoats/daysgone-steamdeck
+cd daysgone-steamdeck
+./install.sh[/code]
+It asks whether you want HelixSR (best picture, takes a few minutes to set up) or FSR 3.1.
+[*]In Steam: right click Days Gone > Properties > [b]Launch Options[/b]:
+[code]WINEDLLOVERRIDES="dxgi=n,b" %command%[/code]
+[*]Go back to [b]Gaming Mode[/b] and play. If you use Lossless Scaling, turn it off for this game.
+[/olist]
+
+[b]If it dips while you move:[/b] ... button > Performance > use a per-game profile > Manual GPU Clock > 1600. It uses about 2 watts more.
+
+[b]Did it work?[/b] After playing, run [b]./install.sh --check[/b] in the same folder.
+
+[b]Changed your mind?[/b] [b]./install.sh --uninstall[/b] puts your own files and graphics settings back. Then clear the launch options. Your saves are never touched.
+
+================ SECTION 3: Options ================
+
+Run the script again with any of these:
+[table]
+[tr][th]Option[/th][th]What it does[/th][/tr]
+[tr][td]--upscaler dlss[/td][td]HelixSR, the best picture[/td][/tr]
+[tr][td]--upscaler fsr[/td][td]AMD's FSR 3.1, about 1 ms faster per frame[/td][/tr]
+[tr][td]--quality balanced[/td][td]A smaller picture to upscale: softer, a bit less work (also: performance)[/td][/tr]
+[tr][td]--frame-gen off[/td][td]Real frames only, about 37 fps[/td][/tr]
+[tr][td]--keep-settings[/td][td]Leaves your graphics settings alone[/td][/tr]
+[/table]
+
+================ SECTION 4: Why the fix is needed ================
+
+The Deck's processor and graphics chip share 15 watts.
+
+AMD's frame generation has to wait for the right moment to show each frame. By default it waits by checking the clock over and over, as fast as it can. On a big PC nobody notices. On the Deck it kept nearly two processor cores busy doing nothing, and the graphics chip slowed down to pay for it.
+
+AMD's code already has two switches that let it sleep instead. They're off by default. The script adds a small file that turns them on, and rests in one more place the switches miss. The source code is in the repository.
+
+================ SECTION 5: Problems ================
+
+[list]
+[*][b]The game looks and runs the same as before:[/b] the launch options are missing or mistyped.
+[*][b]A red border around the picture:[/b] HelixSR's setup didn't finish. Run the script again, or use --upscaler fsr.
+[*][b]It broke after a game update:[/b] the mod only works on the versions it knows. Uninstall, and check the mod's page for a new version.
+[*][b]Engine.ini tweaks do nothing:[/b] this version of the game ignores them.
+[/list]
+
+[h2]Credits[/h2]
+The upscaler mod is [url=https://github.com/teemupynnonen/days-gone-dlss]Days Gone DLSS[/url] by Bustanity. It uses ReShade by crosire and AMD FSR. HelixSR is by lonewolf0622. The script downloads each one from its own official page. None of them is affiliated with this guide, so please report problems here or on GitHub, not to them.
+
+Everything I made is at [url=https://github.com/wiggyoats/daysgone-steamdeck]github.com/wiggyoats/daysgone-steamdeck[/url].
