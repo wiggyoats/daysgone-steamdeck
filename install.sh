@@ -31,8 +31,8 @@ UPS=amd_fidelityfx_upscaler_dx12; LOADER=amd_fidelityfx_loader_dx12
 # everything this script puts next to DaysGone.exe
 OURS=(dxgi.dll DaysGoneDLSS.addon64 DaysGoneDLSS.ini DaysGoneDLSS nvngx_dlss.dll nvngx_dlssg.dll sl.common.dll sl.dlss_g.dll
       sl.interposer.dll sl.pcl.dll sl.reflex.dll amd_fidelityfx_framegeneration_dx12.dll $LOADER.dll ${LOADER}_amd.dll
-      $UPS.dll $UPS.amd.dll dgfg.ini)
-LOGS=(dgfg.log DaysGoneDLSS.log ReShade.log ReShade.ini helixsr.log)   # written while playing
+      $UPS.dll $UPS.amd.dll dgfg.ini ReShade.ini)
+LOGS=(dgfg.log DaysGoneDLSS.log ReShade.log helixsr.log)   # written while playing
 
 say() { printf '\e[1m[days-gone-deck]\e[0m %s\n' "$*"; }
 die() { printf '[days-gone-deck] error: %s\n' "$*" >&2; exit 1; }
@@ -118,7 +118,8 @@ if [ $MODE = uninstall ]; then
     if [ -f "$BACKUP/GameUserSettings.ini" ] && [ -n "$INI" ]; then cp "$BACKUP/GameUserSettings.ini" "$INI"; fi
     mv "$BACKUP" "$BACKUP-$(date +%Y%m%d-%H%M%S)"
     say "removed. Your own files and graphics settings are back."
-    say "Now clear the launch options in Steam. HelixSR's build, if you made one, is in $DATA: delete that folder if you like."
+    say "Now clear the launch options in Steam. If you used HelixSR, its files are in $DATA and"
+    say "${XDG_DATA_HOME:-$HOME/.local/share}/HelixSR: delete those folders if nothing else on your Deck uses HelixSR."
     exit 0
 fi
 
@@ -150,7 +151,15 @@ fetch() {   # fetch URL FILE SHA256 ; DGDECK_CACHE=DIR uses files you already ha
     else say "downloading $(basename "$1")"; curl -fL --retry 3 --progress-bar -o "$2" "$1" || die "download failed: $1"; fi
     [ -z "$3" ] || [ "$(sha "$2")" = "$3" ] || die "$(basename "$1") is not the file this script was tested with (checksum differs)"
 }
-unzip_to() { python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$1" "$2"; }
+unzip_to() {   # like unzip: Python's own extractall forgets which files are programs, and HelixSR's setup runs some of its own
+    python3 -I - "$1" "$2" <<'PY'
+import os, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for i in z.infolist():
+    path, mode = z.extract(i, sys.argv[2]), (i.external_attr >> 16) & 0o777
+    if mode and not i.is_dir(): os.chmod(path, mode | 0o600)
+PY
+}
 
 fetch "$MOD_URL" "$TMP/mod.zip" "$MOD_SHA"
 mkdir "$TMP/mod"; unzip_to "$TMP/mod.zip" "$TMP/mod"
@@ -193,9 +202,12 @@ fi
 if [ -n "$INI" ] && [ ! -f "$BACKUP/GameUserSettings.ini" ]; then cp "$INI" "$BACKUP/GameUserSettings.ini"; fi
 
 # --- install ---
-for f in "${OURS[@]}"; do [ "$f" = DaysGoneDLSS.ini ] || rm -rf "${WIN64:?}/$f"; done
+for f in "${OURS[@]}"; do case "$f" in DaysGoneDLSS.ini|ReShade.ini) ;; *) rm -rf "${WIN64:?}/$f" ;; esac; done
 for f in "$MOD"/*; do [ "$(basename "$f")" = DaysGoneDLSS.ini ] || cp -r "$f" "$WIN64/"; done
 cp "$TMP/dxgi.dll" "$WIN64/dxgi.dll"
+# without this, ReShade keeps a "Press Home to start the tutorial" banner over the top of the game
+if grep -qs '^TutorialProgress=' "$WIN64/ReShade.ini"; then sed -i 's/^TutorialProgress=[0-9]*/TutorialProgress=4/' "$WIN64/ReShade.ini"
+else printf '[OVERLAY]\r\nTutorialProgress=4\r\n' >> "$WIN64/ReShade.ini"; fi
 if [ $UPSCALER = dlss ]; then   # HelixSR takes the place of AMD's upscaler; the mod still calls it "FSR"
     mv "$WIN64/$UPS.dll" "$WIN64/$UPS.amd.dll"; cp "$HELIX_DLL" "$WIN64/$UPS.dll"
 fi
