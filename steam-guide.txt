@@ -21,13 +21,13 @@ Measured on a Steam Deck LCD in Gaming Mode, standing in Copeland's camp:
 [tr][td]The mod's frame generation, not fixed[/td][td]42 fps[/td][td]21[/td][/tr]
 [tr][td][b]This guide[/b][/td][td][b]60 fps[/b][/td][td][b]30[/b][/td][/tr]
 [/table]
-Walking around the camp it showed 57 to 59.
+Walking around the camp it showed 57 to 59. With Steam's game recording on, it dipped as low as the high 40s.
 
 [b]Good to know before you start[/b]
 [list]
 [*]It's 30 real frames a second. It looks like 60, but the controls feel closer to 30.
-[*]The camp is an easy spot. The forest trail outside is heavier, so expect dips below 60 there. I haven't tested riding or hordes yet.
-[*]One of my sessions had a few short freezes, up to 0.4 seconds. I don't know why yet.
+[*]The camp is an easy spot. The forest trail outside is heavier, so expect dips below 60 there. Riding out on the bike it showed 45 to 52 with recording on. I haven't tested hordes yet.
+[*]I had a few short freezes, up to 0.4 seconds. I don't know why yet.
 [*]Tested on patch 1.13 (build 19221447) only.
 [/list]
 
@@ -46,7 +46,7 @@ It asks whether you want HelixSR (best picture, takes a few minutes to set up) o
 [*]Go back to [b]Gaming Mode[/b] and play. If you use Lossless Scaling, turn it off for this game.
 [/olist]
 
-[b]If it dips while you move:[/b] ... button > Performance > use a per-game profile > Manual GPU Clock > 1600. It uses about 2 watts more.
+[b]If it dips while you move, try this:[/b] ... button > Performance > use a per-game profile > Manual GPU Clock > 1600. It uses about 2 watts more.
 
 [b]Did it work?[/b] After playing, run [b]./install.sh --check[/b] in the same folder.
 

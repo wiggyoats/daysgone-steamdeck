@@ -25,7 +25,7 @@ Honest limits:
 
 - It is 30 real frames a second. The picture moves like 60, but the controls feel closer to 30.
 - Measured in one camp, which is an easy spot. On the forest trail just outside it, I saw 28 real fps before frame generation, so expect dips below
-  60 out there. **Riding and hordes are not tested yet.**
+  60 out there. Riding showed 45 to 52 with Steam's recording on. **Hordes are not tested yet.**
 - One of my sessions had a few freezes of up to 0.4 seconds while walking. I don't know why yet. The others didn't.
 - Only the Steam version, build 19221447 (patch 1.13), on an LCD Deck.
 
