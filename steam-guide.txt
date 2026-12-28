@@ -26,7 +26,7 @@ Walking around the camp it showed 57 to 59. With Steam's game recording on, it d
 [b]Good to know before you start[/b]
 [list]
 [*]It's 30 real frames a second. It looks like 60, but the controls feel closer to 30.
-[*]The camp is an easy spot. The forest trail outside is heavier, so expect dips below 60 there. Riding out on the bike it showed 45 to 52 with recording on. I haven't tested hordes yet.
+[*]The camp is an easy spot. In half an hour of real play, with recording on and the graphics clock held at 1600, it averaged 29 real frames (58 on the counter). A gunfight in the forest was the worst part, at about 25 real (50 on the counter). I haven't tested hordes yet.
 [*]I had a few short freezes, up to 0.4 seconds. I don't know why yet.
 [*]Tested on patch 1.13 (build 19221447) only.
 [/list]
